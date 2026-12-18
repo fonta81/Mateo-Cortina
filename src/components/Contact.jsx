@@ -9,11 +9,6 @@ const contacts = [
     href: 'https://linkedin.com/in/mateocortina/',
     icon: 'linkedin',
   },
-  {
-    label: 'Email',
-    href: '',
-    icon: 'gmail',
-  },
 ]
 
 export default function Contact() {
