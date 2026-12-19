@@ -1,6 +1,6 @@
 import ProjectCard from './ProjectCard'
 
-// Imagenes
+// Imagenes De los proyectos
 import linuxImg from '../assets/Linux.png'
 import goPlayerImg from '../assets/GoPlayer.png'
 import nixOsImg from '../assets/NixOs.png'
