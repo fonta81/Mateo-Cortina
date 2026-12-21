@@ -27,8 +27,8 @@ el autor quiere conservar la traducción automática de GTranslate.
   `cdn.gtranslate.net/flags/`.
 - La preferencia de idioma se guarda en `localStorage.__GT_TRANSLATE_LANGS`
   (`{ tgtLang: 'en' }`); `float.js` la lee al arrancar y aplica la traducción.
-- El repo tiene Docker + Nginx para producción, pero el README también nombra
-  Vercel, Netlify y GitHub Pages.
+- El repo tiene Docker + Nginx para producción, pero el despliegue público
+  confirmado es Netlify, que aplica cabeceras HTTP desde `public/_headers`.
 
 ## Enfoques considerados
 
@@ -46,13 +46,11 @@ el autor quiere conservar la traducción automática de GTranslate.
    estilo que el selector actual) que pide el widget al pulsarse. Con una
    preferencia guardada en `__GT_TRANSLATE_LANGS` con `tgtLang != 'es'` se
    carga el widget al arrancar, para que el idioma elegido siga persistiendo.
-2. **Sin auto-detección de idioma del navegador.** Se añade
-   `detect_browser_language: false` a `window.gtranslateSettings`. Cambio
-   deliberado de comportamiento: antes un navegador en inglés podía ver la
-   página autotraducida sin pedirlo (y eso obligaba a cargar `lib.min.js` en
-   la primera visita). Si se quiere conservar ese comportamiento, hay que
-   quitar el gate o cargar el widget cuando `navigator.language` no sea `es`,
-   lo que diluye la mitigación.
+2. **Detección de idioma del navegador desactivada explícitamente.** Se añade
+   `detect_browser_language: false` a `window.gtranslateSettings`. `float.js`
+   ya la trata como `false` por defecto, así que no cambia el comportamiento
+   actual: solo se hace explícito para que el gate no se rompa si algún día
+   cambian el valor por defecto.
 3. **React no posee el DOM que toca el widget.** El botón disparador y el
    contenedor `.gtranslate_wrapper` son hermanos; el widget solo escribe
    dentro del segundo y React nunca renderiza hijos ahí.
@@ -67,13 +65,11 @@ el autor quiere conservar la traducción automática de GTranslate.
      `form-action 'self'`, `frame-ancestors 'none'`
    Si probarlo en el navegador obliga a `'unsafe-eval'` o a un origen más,
    se para y se avisa antes de ampliar la política.
-5. **Dónde se aplica la CSP, sin depender del hosting:**
-   - `public/_headers` con `/*` para Netlify / Cloudflare Pages (Vite lo copia
-     a `dist/`; en Nginx queda como fichero estático inerte).
-   - `deploy/nginx.conf` copiado en la imagen `prod` del `dockerfile`, con
-     `add_header Content-Security-Policy "…" always;` y fallback de SPA
-     (`try_files $uri $uri/ /index.html;`).
-   - `vercel.json` solo si se despliega en Vercel (preguntar).
+5. **La CSP se sirve en Netlify** (hosting confirmado por el autor): un
+   `public/_headers` con `/*` y la política, que Vite copia a `dist/` y
+   Netlify aplica en cada respuesta. No se añaden `vercel.json` ni
+   configuración de Nginx: el `dockerfile` del repo queda como está y su
+   imagen `prod` no lleva esta CSP (solo el despliegue público la necesita).
    No se tocan `X-Frame-Options`, `X-Content-Type-Options`,
    `Referrer-Policy` ni `Permissions-Policy` (punto 3.4, aparte).
 6. **Fuera de alcance:** i18n local, limpieza del historial de Git (3.5),
@@ -87,17 +83,16 @@ el autor quiere conservar la traducción automática de GTranslate.
 - Si la carga falla, el botón reaparece y se muestra un aviso accesible.
 - Si el visitante tenía otro idioma guardado, la página se traduce al
   cargar, como hoy.
-- `index.html`/`dist` siguen sin scripts inline; la CSP de producción se
-  sirve en Nginx y en `_headers`.
+- `public/_headers` con la CSP está en `dist/_headers` tras el build.
 - Se marca el punto 3.1 del checklist de `vulnerabilidades.md` explicando
   que se resolvió con gate + CSP, no con i18n local.
 
 ## Verificación
 
 - `npm run build` y `npm run lint`.
-- Levantar `docker compose up prod` (o `vite preview` + CSP del `_headers`),
-  comprobar en DevTools: sin violaciones de CSP en carga inicial, al abrir el
-  selector, al cambiar a inglés, al recargar (persistencia) y al volver a
-  español.
+- `npx netlify-cli dev` (sirve `dist` aplicando `_headers`; si no hay CLI ni
+  sesión, se deja al autor la comprobación en el preview de Netlify).
+  En DevTools: sin violaciones de CSP en carga inicial, al abrir el selector,
+  al cambiar a inglés, al recargar (persistencia) y al volver a español.
 - Confirmar en la pestaña Network que una visita que no pulsa el selector no
   pide nada a `cdn.gtranslate.net` ni a `translate-pa.googleapis.com`.
