@@ -5,6 +5,7 @@ import {
   WIDGET_URL,
   hasStoredTranslation,
   createWidgetLoader,
+  waitForWidgetRender,
 } from '../src/lib/gtranslate.js'
 
 const storageWith = (value) => ({
@@ -85,6 +86,85 @@ test('loadWidget rechaza si falla la carga y permite reintentar', async () => {
 
   const retry = loadWidget(doc)
   assert.equal(scripts.length, 2)
+  assert.equal(scripts[1].settingsAtAppend, true)
   scripts[1].el.onload()
   await retry
+})
+
+test('loadWidget devuelve la misma promesa resuelta sin inyectar otro script', async () => {
+  const { doc, scripts } = fakeDoc()
+  const loadWidget = createWidgetLoader()
+  const first = loadWidget(doc)
+  scripts[0].el.onload()
+  await first
+
+  assert.equal(loadWidget(doc), first)
+  assert.equal(scripts.length, 1)
+})
+
+test('loadWidget.reset permite reintentar tras un widget que no se renderizó', async () => {
+  const { doc, scripts } = fakeDoc()
+  const loadWidget = createWidgetLoader()
+  const first = loadWidget(doc)
+  scripts[0].el.onload()
+  await first
+
+  loadWidget.reset()
+  const retry = loadWidget(doc)
+  assert.equal(scripts.length, 2)
+  scripts[1].el.onload()
+  await retry
+})
+
+function wrapperDoc(childCount = 0) {
+  const childNodes = { length: childCount }
+  const wrapper = { childNodes }
+  return { doc: { querySelector: () => wrapper }, wrapper }
+}
+
+function fakeObserverFactory() {
+  const observers = []
+  class FakeObserver {
+    constructor(cb) {
+      this.cb = cb
+      this.disconnected = false
+      observers.push(this)
+    }
+    observe(target, opts) {
+      this.target = target
+      this.opts = opts
+    }
+    disconnect() {
+      this.disconnected = true
+    }
+  }
+  return { FakeObserver, observers }
+}
+
+test('waitForWidgetRender resuelve true si el wrapper ya tiene hijos', async () => {
+  const { doc } = wrapperDoc(1)
+  assert.equal(await waitForWidgetRender(doc, { timeoutMs: 5 }), true)
+})
+
+test('waitForWidgetRender espera a que el widget escriba en el wrapper', async () => {
+  const { doc, wrapper } = wrapperDoc(0)
+  const { FakeObserver, observers } = fakeObserverFactory()
+  const promise = waitForWidgetRender(doc, { timeoutMs: 1000, Observer: FakeObserver })
+
+  assert.equal(observers.length, 1)
+  wrapper.childNodes.length = 1
+  observers[0].cb()
+  assert.equal(await promise, true)
+  assert.equal(observers[0].disconnected, true)
+})
+
+test('waitForWidgetRender resuelve false si el widget no pinta nada a tiempo', async () => {
+  const { doc } = wrapperDoc(0)
+  const { FakeObserver } = fakeObserverFactory()
+  assert.equal(await waitForWidgetRender(doc, { timeoutMs: 5, Observer: FakeObserver }), false)
+})
+
+test('waitForWidgetRender resuelve false sin wrapper', async () => {
+  const doc = { querySelector: () => null }
+  assert.equal(await waitForWidgetRender(doc, { timeoutMs: 5 }), false)
 })

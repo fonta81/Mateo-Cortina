@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { hasStoredTranslation, loadWidget } from '../lib/gtranslate.js'
+import { hasStoredTranslation, loadWidget, waitForWidgetRender } from '../lib/gtranslate.js'
 
 export default function LanguageSwitcher() {
   const [status, setStatus] = useState(() => (hasStoredTranslation() ? 'loading' : 'idle'))
@@ -7,14 +7,23 @@ export default function LanguageSwitcher() {
   useEffect(() => {
     if (status !== 'loading') return
     let active = true
-    loadWidget().then(
-      () => {
-        if (active) setStatus('ready')
-      },
-      () => {
+    const load = async () => {
+      try {
+        await loadWidget()
+      } catch {
         if (active) setStatus('error')
-      },
-    )
+        return
+      }
+      const rendered = await waitForWidgetRender()
+      if (!active) return
+      if (rendered) {
+        setStatus('ready')
+      } else {
+        loadWidget.reset()
+        setStatus('error')
+      }
+    }
+    load()
     return () => {
       active = false
     }
@@ -50,9 +59,9 @@ export default function LanguageSwitcher() {
         </button>
       )}
       <div className="gtranslate_wrapper" role="group" aria-label="Selector de idioma" />
-      {status === 'error' && (
-        <span className="lang-error" role="status">No se pudo cargar el traductor</span>
-      )}
+      <span className="lang-error" role="status">
+        {status === 'error' ? 'No se pudo cargar el traductor' : ''}
+      </span>
     </div>
   )
 }

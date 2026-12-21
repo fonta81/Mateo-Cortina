@@ -25,7 +25,7 @@ export function hasStoredTranslation(storage = globalThis.localStorage) {
 
 export function createWidgetLoader() {
   let pending = null
-  return function loadWidget(doc = document) {
+  function loadWidget(doc = document) {
     if (pending) return pending
     const win = doc.defaultView
     win.gtranslateSettings = { ...WIDGET_SETTINGS }
@@ -42,6 +42,36 @@ export function createWidgetLoader() {
     })
     return pending
   }
+  loadWidget.reset = () => {
+    pending = null
+  }
+  return loadWidget
+}
+
+export function waitForWidgetRender(
+  doc = document,
+  { timeoutMs = 4000, Observer = globalThis.MutationObserver } = {},
+) {
+  const wrapper = doc.querySelector('.gtranslate_wrapper')
+  if (!wrapper) return Promise.resolve(false)
+  if (wrapper.childNodes.length > 0) return Promise.resolve(true)
+  if (typeof Observer !== 'function') return Promise.resolve(false)
+  return new Promise((resolve) => {
+    let done = false
+    let timer
+    const finish = (rendered) => {
+      if (done) return
+      done = true
+      observer.disconnect()
+      clearTimeout(timer)
+      resolve(rendered)
+    }
+    const observer = new Observer(() => {
+      if (wrapper.childNodes.length > 0) finish(true)
+    })
+    observer.observe(wrapper, { childList: true })
+    timer = setTimeout(() => finish(false), timeoutMs)
+  })
 }
 
 export const loadWidget = createWidgetLoader()
