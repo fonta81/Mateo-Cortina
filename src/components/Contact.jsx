@@ -1,13 +1,16 @@
+import githubIcon from '../assets/icon-github.svg'
+import linkedinIcon from '../assets/icon-linkedin.svg'
+
 const contacts = [
   {
     label: 'GitHub',
     href: 'https://github.com/fonta81',
-    icon: 'github',
+    icon: githubIcon,
   },
   {
     label: 'LinkedIn',
     href: 'https://linkedin.com/in/mateocortina/',
-    icon: 'linkedin',
+    icon: linkedinIcon,
   },
 ]
 
@@ -27,7 +30,7 @@ export default function Contact() {
             className="contact-link"
           >
             <img
-              src={`https://api.iconify.design/simple-icons/${item.icon}.svg?color=currentColor&height=24`}
+              src={item.icon}
               alt={`Icono ${item.label}`}
               className="contact-icon"
               loading="lazy"
