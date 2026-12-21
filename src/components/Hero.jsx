@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import avatarImg from '../assets/avatar.jpg'
 
 export default function Hero() {
   const [isVisible, setIsVisible] = useState(false)
@@ -8,13 +9,11 @@ export default function Hero() {
     return () => clearTimeout(timer)
   }, [])
 
-  const avatar = `https://unavatar.io/github/fonta81`
-
   return (
     <section id="hero" className={`hero ${isVisible ? 'visible' : ''}`}>
       <div className="hero-content">
         <div className="hero-avatar">
-          <img src={avatar} alt="Avatar de Mateo" />
+          <img src={avatarImg} alt="Avatar de Mateo" />
         </div>
         <h1 className="hero-title">
           Hola, soy <span className="accent">Mateo</span>

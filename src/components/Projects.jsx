@@ -7,6 +7,7 @@ import goPlayerImg from '../assets/GoPlayer.png'
 import nixOsImg from '../assets/NixOs.png'
 import videoPlayerImg from '../assets/VideoPlayer.png'
 import initru from '../assets/initRu.png'
+import avatarImg from '../assets/avatar.jpg'
 
 const projects = [
 
@@ -15,7 +16,7 @@ const projects = [
     description:
       'Página de presentación personal construida con React y Vite, enfocada en un diseño minimalista y responsivo.',
     link: '#',
-    image: 'https://unavatar.io/github/fonta81',
+    image: avatarImg,
   },
   {
     title: 'linux-setup-script',

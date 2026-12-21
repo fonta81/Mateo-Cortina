@@ -1,0 +1,2 @@
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.gtranslate.net; connect-src 'self' https://translate-pa.googleapis.com https://translate.googleapis.com; img-src 'self' data: https://cdn.gtranslate.net; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'

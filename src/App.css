@@ -174,6 +174,45 @@
   outline: none;
 }
 
+.language-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.lang-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--text-h);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.lang-trigger:hover:not(:disabled),
+.lang-trigger:focus-visible {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.lang-trigger:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.lang-error {
+  font-size: 0.7rem;
+  color: var(--text);
+}
+
 /* ---------- Hero ---------- */
 .hero {
   padding: 4rem 1.5rem 3rem;
